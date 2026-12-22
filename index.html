@@ -1,12 +1,13 @@
 <!DOCTYPE html>
-<html lang="ku" dir="rtl">
+<html lang="ckb" dir="rtl">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Farhang Cutz | Official</title>
-    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
-    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore-compat.js"></script>
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <meta name="description" content="Farhang Cutz – خزمەتگوزاری و داواکردنی حجز">
+    <meta name="theme-color" content="#000000">
+    <meta name="referrer" content="no-referrer">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self'; connect-src 'self' https://*.workers.dev; form-action 'none'; object-src 'none'">
     <style>
         :root { --main-cyan: #00ffd5; --bg: #000; --glass: rgba(15, 15, 15, 0.85); }
         body { background: var(--bg); color: white; text-align: center; font-family: sans-serif; margin: 0; overflow-x: hidden; }
@@ -47,12 +48,21 @@
         
         input[type="date"]::-webkit-calendar-picker-indicator,
         input[type="time"]::-webkit-calendar-picker-indicator { filter: invert(1); }
+            .logo-img { object-fit:cover; }
+        input,select,button { font:inherit; }
+        .booking-status { color:#c5e9df; font-size:14px; line-height:1.7; min-height:2.6em; }
+        .copy { background:#202420; color:white; border:1px solid #444; }
+        .btn-send:disabled { opacity:.6; cursor:wait; }
+        .admin-link { display:block; margin:30px auto 10px; color:#9eb7b3; }
+        [hidden] { display:none !important; }
+        :focus-visible { outline:2px solid #00ffd5; outline-offset:3px; }
+        @media (prefers-reduced-motion: reduce) { * { transition:none !important; } }
     </style>
 </head>
 <body>
     <canvas id="star-canvas"></canvas>
     <div class="container">
-        <img src="logo.png" class="logo-img">
+        <img src="logo.webp" alt="Farhang Cutz" width="180" height="180" class="logo-img">
         <br>
         <h1>Farhang Cutz</h1>
         <br>
@@ -69,166 +79,43 @@
 
         <div class="booking-section">
             <h2 style="font-size: 20px; margin-top: 0;">داواکردنی حجز</h2>
-            <input id="userName" placeholder="ناوی سیانی">
-            <input id="userPhone" placeholder="ژمارەی مۆبایل">
-            <select id="serviceSelect"></select>
+            <input id="userName" autocomplete="name" maxlength="100" aria-label="ناوی سیانی" placeholder="ناوی سیانی" required>
+            <input type="tel" id="userPhone" autocomplete="tel" inputmode="tel" maxlength="24" aria-label="ژمارەی مۆبایل" placeholder="ژمارەی مۆبایل (ئارەزوومەندانە)">
+            <select id="serviceSelect" aria-label="خزمەتگوزاری" required></select>
             
             <label style="display:block; text-align:right; font-size:12px; margin-bottom:2px; color:var(--main-cyan);">بەروار حجز بکە</label>
-            <input type="date" id="bookDate" onchange="checkHoliday()">
+            <input type="date" id="bookDate" aria-label="بەروار" required>
             
             <div id="holidayNotice" style="color:#ff4d4d; display:none; margin:10px 0; font-weight: bold;">ببورە لەم بەروارەدا پشووە 🚩</div>
             
             <label style="display:block; text-align:right; font-size:12px; margin-bottom:2px; color:var(--main-cyan);">کات حجز بکە</label>
-            <input type="time" id="bookTime" onchange="checkTime()">
+            <input type="time" id="bookTime" aria-label="کات" required>
             
-            <div id="timeNotice" style="color:#ff4d4d; display:none; margin:10px 0; font-weight: bold;">ببورە لەم کاتەدا حجز ناکرێت (11PM - 10AM داخراوە)</div>
+            <div id="timeNotice" style="color:#ff4d4d; display:none; margin:10px 0; font-weight: bold;">ببورە لەم کاتەدا حجز ناکرێت (10AM–12PM / 2PM–11PM)</div>
             
-            <button class="btn-send whatsapp" onclick="send('WA')"><i class="fab fa-whatsapp"></i> ناردن بۆ واتسئەپ</button>
-            <button class="btn-send viber" onclick="send('VB')"><i class="fab fa-viber"></i> ناردن بۆ ڤایبەر</button>
+            <button id="sendWA" class="btn-send whatsapp">ناردن بۆ واتسئەپ</button>
+            <button id="sendVB" class="btn-send viber">ناردن بۆ ڤایبەر</button>
+            <button id="copyRequest" class="btn-send copy">کۆپیکردنی داواکاری حجز</button>
+            <p id="bookingStatus" class="booking-status" role="status" aria-live="polite"></p>
         </div>
 
         <div class="social-links">
-            <a href="https://www.google.com/maps?q=35.620862,45.409998" target="_blank" class="location-btn">
-                <img src="https://upload.wikimedia.org/wikipedia/commons/3/39/Google_Maps_icon_%282015-2020%29.svg" alt="Map">
+            <a href="https://www.google.com/maps?q=35.620862,45.409998" target="_blank" rel="noopener noreferrer" class="location-btn">
+                <span aria-hidden="true">📍</span>
                 لۆکەیشنی ئێمە
             </a>
-            <a href="viber://chat?number=9647700526746" class="social-circle"><i class="fab fa-viber" style="color: #7360f2;"></i></a>
-            <a href="https://wa.me/9647700526746" class="social-circle"><i class="fab fa-whatsapp" style="color: #25D366;"></i></a>
-            <a href="tel:07700526746" class="social-circle"><i class="fas fa-phone" style="color: #3498db;"></i></a>
+            <a href="viber://chat?number=9647700526746" class="social-circle" aria-label="Viber"><span aria-hidden="true">💬</span></a>
+            <a href="https://wa.me/9647700526746" class="social-circle" aria-label="WhatsApp"><span aria-hidden="true">🟢</span></a>
+            <a href="tel:07700526746" class="social-circle" aria-label="Phone"><span aria-hidden="true">☎</span></a>
         </div>
         
         <div class="footer">
-            Website created by: <span>Haryad Khalid</span><br>
+            Created By <a style="color:var(--main-cyan)" href="https://link-bio-qr.github.io/Linkora-Studio/">𝑳𝒊𝒏𝒌𝒐𝒓𝒂 𝑺𝒕𝒖𝒅𝒊𝒐</a><br>
             0776 692 47 32 📲
         </div>
 
-        <button onclick="loginAdmin()" style="background:transparent; border:none; color:#ffffff; margin-top:40px; display: block; width: 100%; cursor: pointer;">Admin</button>
-        
-        <div id="adminPanel">
-            <h3 style="color:white;">بەڕێوەبردن</h3>
-            <div style="background:#222; padding:10px; border-radius:10px; margin-bottom:10px;">
-                <input id="newPassInput" placeholder="پاسۆردی نوێ">
-                <button onclick="changePass()" style="width:100%; padding:8px; background:#f1c40f; border:none; font-weight:bold; border-radius:5px;">گۆڕینی پاسۆرد</button>
-            </div>
-            <input id="newS" placeholder="ناوی خزمەتگوزاری">
-            <button onclick="addS()" style="width:100%; padding:12px; background:var(--main-cyan); border:none; font-weight:bold; border-radius:8px;">زیادکردن</button>
-            <div id="adminSList" style="margin:15px 0;"></div>
-            <hr style="border: 0; border-top: 1px solid #333;">
-            <input type="date" id="hDate">
-            <button onclick="addH()" style="width:100%; padding:12px; background:#e74c3c; border:none; color:white; border-radius:8px;">دیاریکردنی پشوو</button>
-            <div id="hList" style="margin-top:10px;"></div>
-            <button onclick="document.getElementById('adminPanel').style.display='none'" style="width:100%; margin-top:15px; padding:10px; background:#444; color:white; border:none; border-radius:8px;">داخستنی پانێڵ</button>
-        </div>
+        <a id="adminLink" class="admin-link" hidden>Admin</a>
     </div>
-
-    <script>
-        const canvas = document.getElementById('star-canvas');
-        const ctx = canvas.getContext('2d');
-        let stars = [];
-        function resize() { canvas.width = window.innerWidth; canvas.height = window.innerHeight; }
-        window.onresize = resize; resize();
-        class Star { constructor() { this.x = Math.random()*canvas.width; this.y = Math.random()*canvas.height; this.s = Math.random()*2; this.sp = Math.random()*0.4; } draw() { ctx.fillStyle="white"; ctx.beginPath(); ctx.arc(this.x,this.y,this.s,0,Math.PI*2); ctx.fill(); } update() { this.y -= this.sp; if(this.y<0) this.y=canvas.height; } }
-        for(let i=0; i<150; i++) stars.push(new Star());
-        function anim() { ctx.clearRect(0,0,canvas.width,canvas.height); stars.forEach(s=>{s.draw(); s.update();}); requestAnimationFrame(anim); } anim();
-
-        const firebaseConfig = { apiKey: "AIzaSyC-Wq9GZw1iXJO44ItfTNCHAaRTc8xVD1I", projectId: "farhang-cutz" };
-        firebase.initializeApp(firebaseConfig);
-        const db = firebase.firestore();
-
-        let holidays = [];
-        let allBookings = [];
-        let adminPass = "1234";
-
-        db.collection("settings").doc("admin").onSnapshot(doc => { if(doc.exists) adminPass = doc.data().pass; });
-
-        db.collection("services").onSnapshot(snap => {
-            const grid = document.getElementById("userServicesGrid");
-            const select = document.getElementById("serviceSelect");
-            const adminList = document.getElementById("adminSList");
-            grid.innerHTML = ""; select.innerHTML = '<option value="">هەڵبژاردنی خزمەتگوزاری</option>'; adminList.innerHTML = "";
-            snap.forEach(doc => {
-                const n = doc.data().name;
-                grid.innerHTML += `<div class="service-item">${n}</div>`;
-                select.innerHTML += `<option>${n}</option>`;
-                adminList.innerHTML += `<div class="admin-item"><span>${n}</span><button onclick="delS('${doc.id}')">❌</button></div>`;
-            });
-        });
-
-        db.collection("holidays").onSnapshot(snap => {
-            holidays = [];
-            const list = document.getElementById("hList");
-            list.innerHTML = "";
-            snap.forEach(doc => {
-                holidays.push(doc.data().date);
-                list.innerHTML += `<div class="admin-item"><span>${doc.data().date}</span><button onclick="delH('${doc.id}')">❌</button></div>`;
-            });
-        });
-
-        db.collection("bookings").onSnapshot(snap => {
-            allBookings = [];
-            snap.forEach(doc => allBookings.push(doc.data()));
-        });
-
-        function checkHoliday() {
-            const d = document.getElementById("bookDate").value;
-            const day = new Date(d).getDay();
-            const notice = document.getElementById("holidayNotice");
-            if(day === 5) { notice.innerText = "ببورە ڕۆژی هەینی پشومانە و کار ناکەین"; notice.style.display = "block"; }
-            else if(holidays.includes(d)) { notice.innerText = "ببورە لەم بەروارەدا پشووە 🚩"; notice.style.display = "block"; }
-            else { notice.style.display = "none"; }
-        }
-
-        function checkTime() {
-            const time = document.getElementById("bookTime").value;
-            const notice = document.getElementById("timeNotice");
-            if(time) {
-                const hour = parseInt(time.split(":")[0]);
-                if(hour >= 23 || hour < 10) { notice.style.display = "block"; }
-                else { notice.style.display = "none"; }
-            } else {
-                notice.style.display = "none";
-            }
-        }
-
-        function addS() { const n = document.getElementById("newS").value; if(n) db.collection("services").add({name:n}); document.getElementById("newS").value=""; }
-        function delS(id) { db.collection("services").doc(id).delete(); }
-        function addH() { const d = document.getElementById("hDate").value; if(d) db.collection("holidays").add({date:d}); }
-        function delH(id) { db.collection("holidays").doc(id).delete(); }
-        function loginAdmin() { if(prompt("Password:") === adminPass) document.getElementById("adminPanel").style.display="block"; else alert("پاسۆرد هەڵەیە"); }
-        function changePass() { const p = document.getElementById("newPassInput").value; if(p) { db.collection("settings").doc("admin").set({pass:p}); alert("پاسۆرد گۆڕدرا"); } }
-
-        function send(p) {
-            const name = document.getElementById("userName").value;
-            const service = document.getElementById("serviceSelect").value;
-            const date = document.getElementById("bookDate").value;
-            const time = document.getElementById("bookTime").value;
-
-            if(!name || !date || !time || !service) return alert("تکایە هەموو خانەکان پڕ بکەرەوە");
-            
-            const day = new Date(date).getDay();
-            if(day === 5) return alert("ببورە ڕۆژی هەینی پشومانە و کار ناکەین");
-            if(holidays.includes(date)) return alert("ببورە ئەم ڕۆژە پشووە");
-
-            const hour = parseInt(time.split(":")[0]);
-            if(hour >= 23 || hour < 10) return alert("ببورە لەم کاتەدا حجز ناکرێت (11PM - 10AM داخراوە)");
-
-            const newTime = new Date(`${date}T${time}`);
-            let isBusy = false;
-            allBookings.forEach(b => {
-                if(b.date === date) {
-                    const exTime = new Date(`${b.date}T${b.time}`);
-                    const diff = Math.abs(newTime - exTime) / (1000 * 60);
-                    if(diff < 30) isBusy = true;
-                }
-            });
-
-            if(isBusy) return alert("ببورە ئەم کاتە حجز کراوە یان زۆر نزیکە لە حجزی دواتر");
-
-            db.collection("bookings").add({name, service, date, time});
-            const msg = `*حجزی نوێ*%0Aناو: ${name}%0Aکار: ${service}%0Aبەروار: ${date}%0Aکات: ${time}`;
-            const url = p === 'WA' ? `https://wa.me/9647700526746?text=${msg}` : `viber://chat?number=9647700526746&text=${msg}`;
-            window.open(url);
-        }
-    </script>
+    <script src="app.js" defer></script>
 </body>
 </html>
