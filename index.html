@@ -7,7 +7,8 @@
     <meta name="description" content="Farhang Cutz – خزمەتگوزاری و داواکردنی حجز">
     <meta name="theme-color" content="#000000">
     <meta name="referrer" content="no-referrer">
-    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self'; connect-src 'self' https://*.workers.dev; form-action 'none'; object-src 'none'">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; script-src 'self'; style-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com; font-src https://cdnjs.cloudflare.com; img-src 'self' https://upload.wikimedia.org; connect-src 'self' https://*.workers.dev; form-action 'none'; object-src 'none'">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" crossorigin="anonymous" referrerpolicy="no-referrer">
     <style>
         :root { --main-cyan: #00ffd5; --bg: #000; --glass: rgba(15, 15, 15, 0.85); }
         body { background: var(--bg); color: white; text-align: center; font-family: sans-serif; margin: 0; overflow-x: hidden; }
@@ -43,7 +44,7 @@
         .footer { margin-top: 30px; font-size: 15px; background: var(--glass); padding: 10px; border-radius: 10px; display: inline-block; direction: ltr; }
         .footer span { color: var(--main-cyan); font-weight: bold; }
 
-        #adminPanel { display: none; background: #111; color: white; padding: 20px; border: 2px dashed var(--main-cyan); border-radius: 20px; margin-top: 20px; text-align: right; }
+        #adminPanel { display: block; background: #111; color: white; padding: 20px; border: 2px dashed var(--main-cyan); border-radius: 20px; margin-top: 20px; text-align: right; }
         .admin-item { display: flex; justify-content: space-between; background: #222; padding: 10px; margin-bottom: 5px; border-radius: 8px; }
         
         input[type="date"]::-webkit-calendar-picker-indicator,
@@ -53,7 +54,16 @@
         .booking-status { color:#c5e9df; font-size:14px; line-height:1.7; min-height:2.6em; }
         .copy { background:#202420; color:white; border:1px solid #444; }
         .btn-send:disabled { opacity:.6; cursor:wait; }
-        .admin-link { display:block; margin:30px auto 10px; color:#9eb7b3; }
+        .admin-link { display:block; width:100%; margin:40px auto 10px; color:white; background:transparent; border:none; padding:10px; cursor:pointer; font-size:15px; }
+        .admin-note { background:#242424; color:#d0ece7; padding:12px; border-radius:10px; line-height:1.8; font-size:13px; }
+        .admin-action { width:100%; padding:12px; background:var(--main-cyan); color:#071c18; border:none; border-radius:8px; font-weight:bold; cursor:pointer; display:block; box-sizing:border-box; text-align:center; text-decoration:none; }
+        .admin-action.secondary { background:#363636; color:white; }
+        .admin-action.holiday { background:#e74c3c; color:white; }
+        .admin-item { align-items:center; gap:10px; overflow-wrap:anywhere; }
+        .admin-item button { border:0; background:#3c2020; color:#ffc3c3; border-radius:6px; padding:8px 12px; cursor:pointer; }
+        .admin-panel-title { margin-top:0; color:var(--main-cyan); }
+        .config-text { width:100%; box-sizing:border-box; height:125px; border:1px solid #444; background:#181818; color:#fff; border-radius:8px; padding:10px; direction:ltr; text-align:left; font-family:monospace; }
+        #adminStatus { font-size:13px; color:var(--main-cyan); min-height:2em; }
         [hidden] { display:none !important; }
         :focus-visible { outline:2px solid #00ffd5; outline-offset:3px; }
         @media (prefers-reduced-motion: reduce) { * { transition:none !important; } }
@@ -80,7 +90,7 @@
         <div class="booking-section">
             <h2 style="font-size: 20px; margin-top: 0;">داواکردنی حجز</h2>
             <input id="userName" autocomplete="name" maxlength="100" aria-label="ناوی سیانی" placeholder="ناوی سیانی" required>
-            <input type="tel" id="userPhone" autocomplete="tel" inputmode="tel" maxlength="24" aria-label="ژمارەی مۆبایل" placeholder="ژمارەی مۆبایل (ئارەزوومەندانە)">
+            <input type="tel" id="userPhone" autocomplete="tel" inputmode="tel" maxlength="24" aria-label="ژمارەی مۆبایل" placeholder="ژمارەی مۆبایل" required>
             <select id="serviceSelect" aria-label="خزمەتگوزاری" required></select>
             
             <label style="display:block; text-align:right; font-size:12px; margin-bottom:2px; color:var(--main-cyan);">بەروار حجز بکە</label>
@@ -93,20 +103,20 @@
             
             <div id="timeNotice" style="color:#ff4d4d; display:none; margin:10px 0; font-weight: bold;">ببورە لەم کاتەدا حجز ناکرێت (10AM–12PM / 2PM–11PM)</div>
             
-            <button id="sendWA" class="btn-send whatsapp">ناردن بۆ واتسئەپ</button>
-            <button id="sendVB" class="btn-send viber">ناردن بۆ ڤایبەر</button>
+            <button id="sendWA" class="btn-send whatsapp"><i class="fab fa-whatsapp" aria-hidden="true"></i>ناردن بۆ واتسئەپ</button>
+            <button id="sendVB" class="btn-send viber"><i class="fab fa-viber" aria-hidden="true"></i>ناردن بۆ ڤایبەر</button>
             <button id="copyRequest" class="btn-send copy">کۆپیکردنی داواکاری حجز</button>
             <p id="bookingStatus" class="booking-status" role="status" aria-live="polite"></p>
         </div>
 
         <div class="social-links">
             <a href="https://www.google.com/maps?q=35.620862,45.409998" target="_blank" rel="noopener noreferrer" class="location-btn">
-                <span aria-hidden="true">📍</span>
+                <img src="https://upload.wikimedia.org/wikipedia/commons/3/39/Google_Maps_icon_%282015-2020%29.svg" alt="" width="20" height="20">
                 لۆکەیشنی ئێمە
             </a>
-            <a href="viber://chat?number=9647700526746" class="social-circle" aria-label="Viber"><span aria-hidden="true">💬</span></a>
-            <a href="https://wa.me/9647700526746" class="social-circle" aria-label="WhatsApp"><span aria-hidden="true">🟢</span></a>
-            <a href="tel:07700526746" class="social-circle" aria-label="Phone"><span aria-hidden="true">☎</span></a>
+            <a href="viber://chat?number=9647700526746" class="social-circle" aria-label="Viber"><i class="fab fa-viber" style="color:#7360f2" aria-hidden="true"></i></a>
+            <a href="https://wa.me/9647700526746" class="social-circle" aria-label="WhatsApp"><i class="fab fa-whatsapp" style="color:#25D366" aria-hidden="true"></i></a>
+            <a href="tel:07700526746" class="social-circle" aria-label="Phone"><i class="fas fa-phone" style="color:#3498db" aria-hidden="true"></i></a>
         </div>
         
         <div class="footer">
@@ -114,7 +124,30 @@
             0776 692 47 32 📲
         </div>
 
-        <a id="adminLink" class="admin-link" hidden>Admin</a>
+        <button type="button" id="adminToggle" class="admin-link" aria-controls="adminPanel" aria-expanded="false">Admin</button>
+        <section id="adminPanel" hidden aria-label="بەڕێوەبردن">
+            <h3 class="admin-panel-title">بەڕێوەبردن</h3>
+            <p class="admin-note" id="adminNotice">دەستکاریی خزمەتگوزاری و پشوو لێرە ئامادە بکە، پاشان لە GitHub بە هەژماری خاوەن پڕۆژە بیخە سەر وێبسایت. بەم شێوەیە دەستکارییەکان بەبێ مۆڵەت بڵاو نابنەوە.</p>
+            <div id="adminDraft">
+                <label for="newS" style="color:var(--main-cyan)">خزمەتگوزارییەکان</label>
+                <input id="newS" placeholder="ناوی خزمەتگوزاری" maxlength="100">
+                <button type="button" id="addService" class="admin-action">زیادکردن</button>
+                <div id="adminSList" style="margin:15px 0"></div>
+                <hr style="border:0;border-top:1px solid #333">
+                <label for="hDate" style="color:var(--main-cyan)">پشووەکان</label>
+                <input type="date" id="hDate">
+                <button type="button" id="addHoliday" class="admin-action holiday">دیاریکردنی پشوو</button>
+                <div id="hList" style="margin:10px 0"></div>
+                <label for="configText">زانیارییە ئامادەکراوەکان</label>
+                <textarea id="configText" class="config-text" readonly spellcheck="false"></textarea>
+                <button type="button" id="copyConfig" class="admin-action" style="margin-top:10px">کۆپیکردنی گۆڕانکارییەکان</button>
+                <a id="githubSave" class="admin-action secondary" style="margin-top:10px" href="https://github.com/haryad2008khrashid-svg/Farhang.Cutz/edit/main/settings.json" target="_blank" rel="noopener noreferrer">کردنەوە و پاشەکەوتکردن لە GitHub</a>
+                <p style="font-size:12px;color:#bbb;line-height:1.7">دەقەکە کۆپی بکە، لە GitHub جێی settings.json دایبنێ و Commit changes بکە. دەستکارییەکان بۆ هەموو سەردانکەران بڵاو دەبنەوە.</p>
+                <p id="adminStatus" role="status"></p>
+            </div>
+            <a id="adminLink" class="admin-action" hidden>چوونەژوورەوەی Admin</a>
+            <button type="button" id="closeAdmin" class="admin-action secondary" style="margin-top:15px">داخستنی پانێڵ</button>
+        </section>
     </div>
     <script src="app.js" defer></script>
 </body>
